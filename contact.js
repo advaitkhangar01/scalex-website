@@ -34,5 +34,26 @@
     form.reset(); confirmation.hidden = false; back.focus();
   });
   back.addEventListener("click", closeConfirmation);
-  document.addEventListener("keydown", function (event) { if (event.key === "Escape" && !confirmation.hidden) closeConfirmation(); });
+  if (confirmation) {
+    confirmation.addEventListener("click", function (event) {
+      if (event.target === confirmation) closeConfirmation();
+    });
+  }
+  document.addEventListener("keydown", function (event) {
+    if (confirmation && !confirmation.hidden) {
+      if (event.key === "Escape") {
+        closeConfirmation();
+      } else if (event.key === "Tab") {
+        var focusables = confirmation.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault(); first.focus();
+        }
+      }
+    }
+  });
 })();

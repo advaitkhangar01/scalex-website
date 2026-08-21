@@ -25,12 +25,13 @@ A single-page marketing website for **ScaleX**, built to communicate its mission
 ```
 ScaleX_Landing_Page/
 ├── index.html          # Main landing page
-├── style.css            # Stylesheet
-├── app.js                # JavaScript functionality
-└── assets/               # Images, logos, and other static assets
+├── contact.html        # Contact page
+├── style.css           # Global stylesheet
+├── contact.css         # Contact page stylesheet
+├── script.js           # Main JavaScript functionality
+├── contact.js          # Contact page JavaScript validation
+└── assets/             # Images, logos, and static assets
 ```
-
-*(Update this structure to match your actual file/folder names.)*
 
 ## 🚀 Getting Started
 
@@ -52,15 +53,16 @@ No build tools or dependencies required — just a modern web browser.
 
 ## 🎨 Design System
 
-- **Fonts:** Cormorant Garamond (headings), Inter (body text)
-- **Colors:** Deep Navy, Olive Green, Warm White
-- **Aesthetic:** Editorial and premium, reflecting trust and long-term partnership values
+- **Fonts:** Cormorant Garamond (headings), Inter (body text), IBM Plex Mono (mono details)
+- **Colors:** Deep Navy, Olive Green, Gold, Warm White
+- **Aesthetic:** Editorial and premium B2B growth ecosystem
 
 ## 📌 Roadmap
 
-- [ ] Add contact form integration
-- [ ] Add SEO metadata and Open Graph tags
-- [ ] Optimize images and performance
+- [x] Add contact form integration
+- [x] Add SEO metadata and Open Graph tags
+- [x] Optimize images and performance
+- [x] Keyboard accessibility & WCAG AA contrast compliance
 - [ ] Add analytics tracking
 
 ## 🤝 Contributing

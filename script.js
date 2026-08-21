@@ -81,7 +81,7 @@
       if (callFormModal) {
         callFormModal.hidden = false;
         updateModalScrollLock();
-        var firstField = callFormModal.querySelector("input");
+        var firstField = callFormModal.querySelector("input, button, textarea");
         if (firstField) firstField.focus();
       }
     });
@@ -113,10 +113,49 @@
     confirmationBack.addEventListener("click", closeConfirmation);
   }
   if (callFormClose) callFormClose.addEventListener("click", closeCallForm);
+
+  // Close modals on backdrop click
+  if (callFormModal) {
+    callFormModal.addEventListener("click", function (event) {
+      if (event.target === callFormModal) closeCallForm();
+    });
+  }
+  if (callConfirmation) {
+    callConfirmation.addEventListener("click", function (event) {
+      if (event.target === callConfirmation) closeConfirmation();
+    });
+  }
+
+  // Keyboard navigation: Escape key & focus trapping
   document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape") return;
-    if (callConfirmation && !callConfirmation.hidden) closeConfirmation();
-    else if (callFormModal && !callFormModal.hidden) closeCallForm();
+    var activeModal = null;
+    if (callFormModal && !callFormModal.hidden) activeModal = callFormModal;
+    else if (callConfirmation && !callConfirmation.hidden) activeModal = callConfirmation;
+
+    if (event.key === "Escape" && activeModal) {
+      if (activeModal === callConfirmation) closeConfirmation();
+      else closeCallForm();
+      return;
+    }
+
+    if (event.key === "Tab" && activeModal) {
+      var focusables = activeModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+
+      if (event.shiftKey) {
+        if (document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
   });
 
   /* ============ Mobile nav toggle ============ */
@@ -205,7 +244,7 @@
     });
   });
 
-  /* ============ Interactive Client Constellation Hover Details ============ */
+  /* ============ Interactive Client Constellation Hover & Keyboard Details ============ */
   var logoNodes = document.querySelectorAll('.canvas-logo-node');
   var defaultInfo = document.getElementById('relationshipDefaultInfo');
   var activeInfo = document.getElementById('relationshipActiveInfo');
@@ -214,34 +253,56 @@
   var descEl = document.getElementById('relationshipDesc');
 
   if (logoNodes.length && defaultInfo && activeInfo && categoryEl && titleEl && descEl) {
-    logoNodes.forEach(function (node) {
-      node.addEventListener('mouseenter', function () {
-        var category = node.getAttribute('data-category');
-        var title = node.getAttribute('data-title');
-        var desc = node.getAttribute('data-desc');
+    function activateNode(node) {
+      logoNodes.forEach(function (n) { n.classList.remove('is-active'); });
+      node.classList.add('is-active');
 
-        categoryEl.textContent = category;
-        titleEl.textContent = title;
-        descEl.textContent = desc;
+      var category = node.getAttribute('data-category');
+      var title = node.getAttribute('data-title');
+      var desc = node.getAttribute('data-desc');
 
-        // Visual category styling overrides
-        if (category) {
-          if (category.indexOf('Portfolio') !== -1) {
-            categoryEl.style.color = 'var(--olive-dark)';
-            categoryEl.style.background = 'rgba(93, 103, 67, 0.08)';
-          } else {
-            categoryEl.style.color = 'var(--gold)';
-            categoryEl.style.background = 'rgba(199, 154, 61, 0.12)';
-          }
+      categoryEl.textContent = category;
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+
+      if (category) {
+        if (category.indexOf('Portfolio') !== -1) {
+          categoryEl.style.color = 'var(--olive-dark)';
+          categoryEl.style.background = 'rgba(93, 103, 67, 0.08)';
+        } else {
+          categoryEl.style.color = 'var(--gold)';
+          categoryEl.style.background = 'rgba(199, 154, 61, 0.12)';
         }
+      }
 
-        defaultInfo.setAttribute('hidden', 'true');
-        activeInfo.removeAttribute('hidden');
+      defaultInfo.setAttribute('hidden', 'true');
+      activeInfo.removeAttribute('hidden');
+    }
+
+    function deactivateNodes() {
+      logoNodes.forEach(function (n) { n.classList.remove('is-active'); });
+      activeInfo.setAttribute('hidden', 'true');
+      defaultInfo.removeAttribute('hidden');
+    }
+
+    logoNodes.forEach(function (node) {
+      node.addEventListener('mouseenter', function () { activateNode(node); });
+      node.addEventListener('focus', function () { activateNode(node); });
+      node.addEventListener('mouseleave', function () { deactivateNodes(); });
+      node.addEventListener('blur', function () { deactivateNodes(); });
+
+      node.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (node.classList.contains('is-active')) deactivateNodes();
+        else activateNode(node);
       });
 
-      node.addEventListener('mouseleave', function () {
-        activeInfo.setAttribute('hidden', 'true');
-        defaultInfo.removeAttribute('hidden');
+      node.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (node.classList.contains('is-active')) deactivateNodes();
+          else activateNode(node);
+        }
       });
     });
   }
